@@ -9548,7 +9548,7 @@ const ap = (e) => S("/api/appeal", { body: { text: e } }),
       body: { days: t },
     }),
   hp = () => S("/api/owner/user-counts"),
-  ot = { nameAr: "١٫٩٫٤", code: 27 },
+  ot = { nameAr: "١٫٩٫٥", code: 28 },
   vo = "https://tamreedy.github.io/",
   Gi =
     "آخر تحديث: ٩ ديسمبر ٢٠٢٦. النصوص دي اتكتبت وراجعناها بنفسنا على قانون حماية البيانات الشخصية المصري رقم ١٥١ لسنة ٢٠٢٠ ولائحته التنفيذية، ومتراجعتش من محامي. وبتتراجع بشكل دوري.";
@@ -9599,7 +9599,7 @@ function fp() {
           }),
           n.jsx("li", {
             children:
-              "من الممرضين كمان: رقم عضوية النقابة وتاريخ صلاحية الكارنيه (لو انتهى، حسابك بيتخفي عن المرضى لحد ما تجدده)، ورقم الترخيص (6 أرقام)، سنين الخبرة، الخدمات والأسعار وفي خانة «أخرى» بتكتب بنفسك وصف الخدمات اللي بتقدمها، والوصف ده بيظهر للمرضى. ممنوع تكتب فيه أرقام تليفون أو روابط، والإدارة ممكن تعدّل أو تمسح أي وصف مخالف. المنطقة، صورتك الشخصية، وصور مستندات التوثيق (البطاقة الشخصية وكارنيه النقابة للتوثيق، وترخيص مزاولة المهنة اختياري للشارة الزرقاء). الحساب بيظهر للمرضى بعلامة «غير موثق» لحد ما تتوثق. صورة البطاقة وصورة الترخيص بتتمسح بعد قرار الإدارة، وبنحتفظ بس بنتيجة المراجعة وتاريخ انتهاء الشارة. الشارة الزرقاء اشتراك شهري، ومفيش دلوقتي أي بيانات دفع بتتسجل.",
+              "من الممرضين كمان: رقم عضوية كارنيه النقابة وتاريخ انتهاء الكارنيه (لو انتهى، حسابك بيتخفي عن المرضى لحد ما تجدده)، ورقم الترخيص (6 أرقام)، سنين الخبرة، الخدمات والأسعار وفي خانة «أخرى» بتكتب بنفسك وصف الخدمات اللي بتقدمها، والوصف ده بيظهر للمرضى. ممنوع تكتب فيه أرقام تليفون أو روابط، والإدارة ممكن تعدّل أو تمسح أي وصف مخالف. المنطقة، صورتك الشخصية، وصور مستندات التوثيق (البطاقة الشخصية وكارنيه النقابة للتوثيق، وترخيص مزاولة المهنة اختياري للشارة الزرقاء). الحساب بيظهر للمرضى بعلامة «غير موثق» لحد ما تتوثق. صورة البطاقة وصورة الترخيص بتتمسح بعد قرار الإدارة، وبنحتفظ بس بنتيجة المراجعة وتاريخ انتهاء الشارة. الشارة الزرقاء اشتراك شهري، ومفيش دلوقتي أي بيانات دفع بتتسجل.",
           }),
           n.jsx("li", {
             children:
@@ -18738,11 +18738,11 @@ function VA({ s: e, onDone: t, st: s, onCancel: r }) {
         return;
       }
       if (!y) {
-        O("اكتب رقم العضوية");
+        O("اكتب رقم عضوية كارنيه النقابة");
         return;
       }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(x)) {
-        O("اكتب تاريخ صلاحية كارنيه النقابة");
+        O("اكتب تاريخ انتهاء كارنيه النقابة");
         return;
       }
       if (x < new Date().toISOString().slice(0, 10)) {
@@ -18750,7 +18750,7 @@ function VA({ s: e, onDone: t, st: s, onCancel: r }) {
         return;
       }
       if (!/^[0-9]+(\/[0-9]+)*$/.test(y) || y.length > 30) {
-        O("رقم العضوية أرقام وعلامة / بس (مثال: 12345/6789)");
+        O("رقم عضوية الكارنيه أرقام وعلامة / بس (مثال: 12345/6789)");
         return;
       }
       if (V.length === 0) {
@@ -18817,7 +18817,7 @@ function VA({ s: e, onDone: t, st: s, onCancel: r }) {
             n.jsx("p", {
               className: "tm-note",
               children:
-                "البيانات دي بتظهر للمرضى، وبتظهر بعلامة «غير موثق» لحد ما تتوثق. رقم الكارنيه بنراجعه مع مستنداتك.",
+                "البيانات دي بتظهر للمرضى، وبتظهر بعلامة «غير موثق» لحد ما تتوثق. رقم عضوية كارنيه النقابة وتاريخ انتهائه بنراجعهم مع مستنداتك.",
             }),
             n.jsx("input", {
               className: "tm-input",
@@ -18880,6 +18880,12 @@ function VA({ s: e, onDone: t, st: s, onCancel: r }) {
               placeholder: "سنين الخبرة",
               "aria-label": "سنين الخبرة",
             }),
+            n.jsx("label", {
+              className: "tm-card-sub",
+              style: { display: "block", margin: "4px 2px" },
+              htmlFor: "tm-license-no",
+              children: "رقم ترخيص مزاولة المهنة (اختياري)",
+            }),
             n.jsx("input", {
               className: "tm-input",
               id: "tm-license-no",
@@ -18900,17 +18906,8 @@ function VA({ s: e, onDone: t, st: s, onCancel: r }) {
             n.jsx("label", {
               className: "tm-card-sub",
               style: { display: "block", margin: "4px 2px" },
-              children: "تاريخ صلاحية كارنيه النقابة",
-            }),
-            n.jsx("input", {
-              className: "tm-input",
-              id: "tm-card-exp",
-              type: "date",
-              dir: "ltr",
-              value: x,
-              min: new Date().toISOString().slice(0, 10),
-              onChange: (N) => k(N.target.value),
-              "aria-label": "تاريخ صلاحية كارنيه النقابة",
+              htmlFor: "tm-member-no",
+              children: "رقم عضوية كارنيه النقابة",
             }),
             n.jsx("input", {
               className: "tm-input",
@@ -18926,8 +18923,24 @@ function VA({ s: e, onDone: t, st: s, onCancel: r }) {
                     .replace(/[^0-9/]/g, "")
                     .slice(0, 30),
                 ),
-              placeholder: "رقم العضوية (أرقام و / مثال 12345/6789)",
-              "aria-label": "رقم العضوية",
+              placeholder: "رقم عضوية كارنيه النقابة (مثال 12345/6789)",
+              "aria-label": "رقم عضوية كارنيه النقابة",
+            }),
+            n.jsx("label", {
+              className: "tm-card-sub",
+              style: { display: "block", margin: "4px 2px" },
+              htmlFor: "tm-card-exp",
+              children: "تاريخ انتهاء كارنيه النقابة",
+            }),
+            n.jsx("input", {
+              className: "tm-input",
+              id: "tm-card-exp",
+              type: "date",
+              dir: "ltr",
+              value: x,
+              min: new Date().toISOString().slice(0, 10),
+              onChange: (N) => k(N.target.value),
+              "aria-label": "تاريخ انتهاء كارنيه النقابة",
             }),
             n.jsx("div", {
               className: "tm-sec-head",
@@ -19477,7 +19490,7 @@ function Mx({ s: e }) {
                     j.area,
                     " · رقم الترخيص: ",
                     n.jsx("bdi", { children: j.license_no || "-" }),
-                    " · رقم العضوية: ",
+                    " · رقم عضوية الكارنيه: ",
                     n.jsx("bdi", { children: j.syndicate_card || "-" }),
                     " · موبايل: ",
                     n.jsx("bdi", { children: j.phone || "-" }),
@@ -19609,7 +19622,7 @@ function Mx({ s: e }) {
                 n.jsxs("div", {
                   className: "tm-card-sub",
                   children: [
-                    "صلاحية الكارنيه: ",
+                    "تاريخ انتهاء كارنيه النقابة: ",
                     n.jsx("bdi", { children: j.card_expiry || "-" }),
                   ],
                 }),
@@ -19621,7 +19634,7 @@ function Mx({ s: e }) {
                     j.years || 0,
                     " سنين · رقم الترخيص: ",
                     n.jsx("bdi", { children: j.license_no || "-" }),
-                    " · رقم العضوية: ",
+                    " · رقم عضوية الكارنيه: ",
                     n.jsx("bdi", { children: j.syndicate_card || "-" }),
                   ],
                 }),
@@ -20692,7 +20705,7 @@ function Rx({ s: e, st: t, onStatusChanged: s, onEditServices: r }) {
                     n.jsxs("div", {
                       className: "tm-me-row",
                       children: [
-                        n.jsx("span", { children: "رقم العضوية" }),
+                        n.jsx("span", { children: "رقم عضوية كارنيه النقابة" }),
                         n.jsx("strong", {
                           children: n.jsx("bdi", {
                             children: t.syndicate_card || "—",
@@ -20703,7 +20716,7 @@ function Rx({ s: e, st: t, onStatusChanged: s, onEditServices: r }) {
                     n.jsxs("div", {
                       className: "tm-me-row",
                       children: [
-                        n.jsx("span", { children: "صلاحية الكارنيه" }),
+                        n.jsx("span", { children: "تاريخ انتهاء كارنيه النقابة" }),
                         n.jsx("strong", {
                           children: n.jsx("bdi", {
                             children: t.card_expiry || "—",
@@ -20909,7 +20922,7 @@ function Rx({ s: e, st: t, onStatusChanged: s, onEditServices: r }) {
                     n.jsxs("div", {
                       className: "tm-me-row",
                       children: [
-                        n.jsx("span", { children: "رقم العضوية" }),
+                        n.jsx("span", { children: "رقم عضوية كارنيه النقابة" }),
                         n.jsx("strong", {
                           children: n.jsx("bdi", {
                             children: t.syndicate_card || "—",
@@ -20920,7 +20933,7 @@ function Rx({ s: e, st: t, onStatusChanged: s, onEditServices: r }) {
                     n.jsxs("div", {
                       className: "tm-me-row",
                       children: [
-                        n.jsx("span", { children: "صلاحية الكارنيه" }),
+                        n.jsx("span", { children: "تاريخ انتهاء كارنيه النقابة" }),
                         n.jsx("strong", {
                           children: n.jsx("bdi", {
                             children: t.card_expiry || "—",
