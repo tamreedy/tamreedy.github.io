@@ -10192,6 +10192,7 @@ function nt({ kind: e, children: t }) {
   });
 }
 function Wu({ children: e }) {
+  const tmVersion = m.useContext(TmVersionContext);
   const [t, s] = m.useState(!1);
   return n.jsxs(n.Fragment, {
     children: [
@@ -10243,7 +10244,7 @@ function Wu({ children: e }) {
                 }),
                 n.jsxs("p", {
                   className: "tm-note",
-                  children: ["الإصدار ", ot.nameAr],
+                  children: ["الإصدار ", tmVersion.nameAr],
                 }),
               ],
             }),
@@ -16444,6 +16445,7 @@ function hx({ s: e }) {
   });
 }
 function fx({ s: e }) {
+  const tmVersion = m.useContext(TmVersionContext);
   return n.jsxs("div", {
     className: "tm-home",
     children: [
@@ -16524,7 +16526,7 @@ function fx({ s: e }) {
             className: "tm-me-row",
             children: [
               n.jsx("span", { children: "الإصدار" }),
-              n.jsx("strong", { children: ot.nameAr }),
+              n.jsx("strong", { children: tmVersion.nameAr }),
             ],
           }),
           n.jsxs("div", {
@@ -18687,6 +18689,7 @@ const Bo = (e) =>
     .replace(/[٠-٩]/g, (t) => String(t.charCodeAt(0) - 1632))
     .replace(/[۰-۹]/g, (t) => String(t.charCodeAt(0) - 1776));
 function VA({ s: e, onDone: t, st: s, onCancel: r }) {
+  const tmVersion = m.useContext(TmVersionContext);
   const A = s && s.profile,
     [l, i] = m.useState((A && A.name) || e.user.name),
     [a, c] = m.useState(A && A.title === "ممرضة" ? "ممرضة" : "ممرض"),
@@ -19068,12 +19071,13 @@ function VA({ s: e, onDone: t, st: s, onCancel: r }) {
                 }),
           ],
         }),
-        n.jsxs(uA, { children: ["تمريضي — الإصدار ", ot.nameAr] }),
+        n.jsxs(uA, { children: ["تمريضي — الإصدار ", tmVersion.nameAr] }),
       ],
     }),
   });
 }
 function Ex({ s: e, st: t, reload: s }) {
+  const tmVersion = m.useContext(TmVersionContext);
   var A, l;
   const r =
     t.documents.includes("id_card") && t.documents.includes("syndicate");
@@ -19156,7 +19160,7 @@ function Ex({ s: e, st: t, reload: s }) {
             }),
           ],
         }),
-        n.jsxs(uA, { children: ["تمريضي — الإصدار ", ot.nameAr] }),
+        n.jsxs(uA, { children: ["تمريضي — الإصدار ", tmVersion.nameAr] }),
       ],
     }),
   });
@@ -20025,6 +20029,7 @@ function Tx({ st: e, toast: t, onChanged: s }) {
   });
 }
 function Rx({ s: e, st: t, onStatusChanged: s, onEditServices: r }) {
+  const tmVersion = m.useContext(TmVersionContext);
   var k, C, j, v, P, T, L, K, M, Y, me;
   const [A, l] = m.useState("nhome");
   m.useEffect(() => {
@@ -20737,7 +20742,7 @@ function Rx({ s: e, st: t, onStatusChanged: s, onEditServices: r }) {
                       className: "tm-me-row",
                       children: [
                         n.jsx("span", { children: "الإصدار" }),
-                        n.jsx("strong", { children: ot.nameAr }),
+                        n.jsx("strong", { children: tmVersion.nameAr }),
                       ],
                     }),
                     n.jsxs("div", {
@@ -20798,7 +20803,7 @@ function Rx({ s: e, st: t, onStatusChanged: s, onEditServices: r }) {
               aboutName: o.name,
               onClose: () => h(null),
             }),
-          n.jsxs(uA, { children: ["تمريضي — الإصدار ", ot.nameAr] }),
+          n.jsxs(uA, { children: ["تمريضي — الإصدار ", tmVersion.nameAr] }),
         ],
       }),
       n.jsx("nav", {
@@ -20835,7 +20840,9 @@ const Ux = [
   { id: "wallet", name: "محفظتي", icon: "wallet" },
   { id: "me", name: "الملف الشخصي", icon: "user" },
 ];
+const TmVersionContext = m.createContext(ot);
 function Lx() {
+  const [tmVersion, setTmVersion] = m.useState(ot);
   const [e, t] = m.useState("loading"),
     [s, r] = m.useState(null),
     [A, l] = m.useState("home"),
@@ -20926,7 +20933,6 @@ function Lx() {
       U());
   }),
     m.useEffect(() => {
-      if (e !== "app") return;
       let D = !1,
         F = 0,
         ae = 0,
@@ -20943,7 +20949,10 @@ function Lx() {
               if (D) return;
               ae = 0;
               const Gs = ft ? Number(ft.code) : 0;
-              if (!Gs || !(Gs > ot.code)) return;
+              const displayName = ft?.nameAr || ft?.name;
+              if (!Number.isSafeInteger(Gs) || Gs <= 0 || typeof displayName !== "string" || !displayName.trim()) throw new Error("version metadata");
+              setTmVersion((previous) => previous.code === Gs && previous.nameAr === displayName ? previous : { nameAr: displayName, code: Gs });
+              if (!(Gs > ot.code)) return;
               const ta = Number(ft.min_code || 0) > ot.code;
               let na = 0;
               try {
@@ -20982,7 +20991,7 @@ function Lx() {
           window.removeEventListener("focus", Fs),
           window.removeEventListener("online", ea));
       };
-    }, [e]));
+    }, []));
   const qe = m.useCallback(() => {
       (f(!0),
         y(""),
@@ -21177,7 +21186,7 @@ function Lx() {
         () => window.removeEventListener("popstate", D)
       );
     }, []),
-    n.jsxs(Xh, {
+    n.jsx(TmVersionContext.Provider, { value: tmVersion, children: n.jsxs(Xh, {
       lang: "ar",
       dir: "rtl",
       children: [
@@ -21219,7 +21228,7 @@ function Lx() {
                   n.jsxs(uA, {
                     children: [
                       "تمريضي — الإصدار ",
-                      ot.nameAr,
+                      tmVersion.nameAr,
                       ". الدفع كاش عند الزيارة، والمحفظة والفيزا جايين قريب مع شركة دفع مرخصة.",
                     ],
                   }),
@@ -21283,10 +21292,8 @@ function Lx() {
                 n.jsxs("p", {
                   className: "tm-card-sub",
                   children: [
-                    "إنت على الإصدار ",
-                    ot.nameAr,
-                    " والجديد ",
-                    j.nameAr,
+                    "الإصدار الجديد ",
+                    tmVersion.nameAr,
                     j.critical
                       ? ". لازم تحدّث عشان التطبيق يكمل شغل."
                       : ". فيها إصلاحات ومميزات جديدة.",
@@ -21376,7 +21383,7 @@ function Lx() {
         k &&
           n.jsx("div", { className: "tm-toast", role: "status", children: k }),
       ],
-    })
+    }) })
   );
 }
 try {
