@@ -2,7 +2,7 @@
 // Caches the app shell so the app opens fast and works with a weak connection.
 // API calls (tamreedy-server.onrender.com) are NEVER cached: they always go to
 // the network so data is always live.
-const CACHE = 'tamreedy-shell-v8';
+const CACHE = 'tamreedy-shell-v9';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -37,4 +37,44 @@ self.addEventListener('fetch', (e) => {
         caches.open(CACHE).then((c) => c.put(e.request, copy));
         return res;
     })));
+});
+
+// Push: a notification from the server (booking, message, comment, verification, owner nudge).
+// Works with the app closed: the browser wakes this worker, we show the tray notification.
+self.addEventListener('push', (e) => {
+    let d = {};
+    try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+    const title = (d && d.title) || 'تمريضي';
+    const body = (d && d.body) || '';
+    const link = (d && d.data && d.data.link) || './index.html';
+    const opts = {
+        body: body,
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        dir: 'rtl',
+        lang: 'ar',
+        tag: (d && d.data && d.data.kind) || 'tamreedy',
+        renotify: true,
+        data: { url: link },
+    };
+    e.waitUntil(self.registration.showNotification(title, opts));
+});
+
+// Tapping the notification opens the app (or brings the open tab forward) instead of a blank page.
+self.addEventListener('notificationclick', (e) => {
+    e.notification.close();
+    const raw = (e.notification.data && e.notification.data.url) || './index.html';
+    let target;
+    try { target = new URL(raw, self.location.origin).href; } catch (err) { target = new URL('./index.html', self.location.origin).href; }
+    e.waitUntil((async () => {
+        const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const c of all) {
+            if (c.url.indexOf(self.location.origin) === 0) {
+                try { await c.focus(); } catch (err) {}
+                if (c.url !== target && 'navigate' in c) { try { await c.navigate(target); } catch (err) {} }
+                return;
+            }
+        }
+        await self.clients.openWindow(target);
+    })());
 });
