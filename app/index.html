@@ -20952,7 +20952,9 @@ function Lx() {
               const displayName = ft?.nameAr || ft?.name;
               if (!Number.isSafeInteger(Gs) || Gs <= 0 || typeof displayName !== "string" || !displayName.trim()) throw new Error("version metadata");
               setTmVersion((previous) => previous.code === Gs && previous.nameAr === displayName ? previous : { nameAr: displayName, code: Gs });
-              if (!(Gs > ot.code)) return;
+              const inAndroidShell = window.location.protocol === "file:" &&
+                typeof window.AndroidBridge?.watch === "function";
+              if (!inAndroidShell || !(Gs > ot.code)) return;
               const ta = Number(ft.min_code || 0) > ot.code;
               let na = 0;
               try {
