@@ -21402,5 +21402,69 @@ Xu(document.getElementById("root")).render(
     </head>
     <body>
         <div id="root"></div>
-    </body>
+    <script id="tm-push-register">
+/* تمريضي: تسجيل الجهاز عشان الإشعارات توصل والتطبيق مقفول.
+   في تطبيق الأندرويد: التطبيق نفسه بيجيب توكن FCM ويعرض الإشعار، والصفحة بس بتديله توكن الجلسة.
+   في المتصفح: Web Push بمفاتيح المشروع (مجاني، مفيش أي حاجة مدفوعة). */
+(function () {
+  var DEF = 'https://tamreedy-server.onrender.com';
+  function api() { try { return localStorage.getItem('tm_server') || DEF; } catch (e) { return DEF; } }
+  function session() {
+    try {
+      var a = localStorage.getItem('tm_session'), b = null;
+      try { b = sessionStorage.getItem('tm_session'); } catch (e) {}
+      var s = a || b;
+      return s ? JSON.parse(s) : null;
+    } catch (e) { return null; }
+  }
+  function keyToBytes(b64) {
+    var pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    var s = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(s), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  var done = false, busy = false, tries = 0;
+  function register() {
+    var s = session();
+    if (!s || !s.token || done || busy) return;
+    // 1) داخل التطبيق: نسلّم توكن الجلسة للتطبيق وهو يتولى الباقي
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.watch === 'function') {
+        window.AndroidBridge.watch(String(s.token));
+        done = true;
+        return;
+      }
+    } catch (e) {}
+    // 2) في المتصفح: Web Push
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (typeof Notification !== 'undefined' && Notification.permission === 'denied') return;
+    busy = true; tries++;
+    var base = api(), tok = s.token;
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub) return sub;
+        return fetch(base + '/api/push/key').then(function (r) { return r.json(); }).then(function (j) {
+          if (!j || !j.key) throw new Error('no key');
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(j.key) });
+        });
+      }).then(function (sub) {
+        var body = sub.toJSON ? sub.toJSON() : sub;
+        return fetch(base + '/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok },
+          body: JSON.stringify({ subscription: body })
+        }).then(function (r) { if (r.ok) done = true; });
+      });
+    }).catch(function () {
+      // مفيش إذن أو المتصفح رفض: الإشعارات مش هتشتغل، وباقي التطبيق شغال عادي
+    }).then(function () { busy = false; });
+  }
+  window.addEventListener('load', register);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) register(); });
+  document.addEventListener('click', function () { if (!done && tries < 3) register(); }, true);
+  setInterval(function () { if (!done && tries < 20) register(); }, 15000);
+})();
+</script>
+</body>
 </html>
