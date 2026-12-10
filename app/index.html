@@ -9231,6 +9231,11 @@ function Vt() {
   }
 }
 function rs(e) {
+  let previous = "";
+  try {
+    const stored = localStorage.getItem("tm_session") || sessionStorage.getItem("tm_session");
+    previous = stored ? JSON.parse(stored)?.token || "" : "";
+  } catch {}
   try {
     (localStorage.removeItem("tm_session"),
       sessionStorage.removeItem("tm_session"),
@@ -9240,6 +9245,8 @@ function rs(e) {
           JSON.stringify(e),
         ));
   } catch {}
+  const next = e?.token || "";
+  if (previous !== next) window.__tmPushSessionChanged?.(previous, next);
 }
 class H extends Error {
   constructor(t, s = !1) {
@@ -21403,67 +21410,164 @@ Xu(document.getElementById("root")).render(
     <body>
         <div id="root"></div>
     <script id="tm-push-register">
-/* تمريضي: تسجيل الجهاز عشان الإشعارات توصل والتطبيق مقفول.
-   في تطبيق الأندرويد: التطبيق نفسه بيجيب توكن FCM ويعرض الإشعار، والصفحة بس بتديله توكن الجلسة.
-   في المتصفح: Web Push بمفاتيح المشروع (مجاني، مفيش أي حاجة مدفوعة). */
 (function () {
-  var DEF = 'https://tamreedy-server.onrender.com';
+  'use strict';
+  const DEF = 'https://tamreedy-server.onrender.com';
   function api() { try { return localStorage.getItem('tm_server') || DEF; } catch (e) { return DEF; } }
-  function session() {
+  function sessionToken() {
     try {
-      var a = localStorage.getItem('tm_session'), b = null;
-      try { b = sessionStorage.getItem('tm_session'); } catch (e) {}
-      var s = a || b;
-      return s ? JSON.parse(s) : null;
-    } catch (e) { return null; }
+      const raw = localStorage.getItem('tm_session') || sessionStorage.getItem('tm_session');
+      return raw ? JSON.parse(raw).token || '' : '';
+    } catch (e) { return ''; }
   }
   function keyToBytes(b64) {
-    var pad = '='.repeat((4 - (b64.length % 4)) % 4);
-    var s = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
-    var raw = atob(s), out = new Uint8Array(raw.length);
-    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-    return out;
+    const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    return Uint8Array.from(atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   }
-  var done = false, busy = false, tries = 0;
-  function register() {
-    var s = session();
-    if (!s || !s.token || done || busy) return;
-    // 1) داخل التطبيق: نسلّم توكن الجلسة للتطبيق وهو يتولى الباقي
+  function bridge() {
+    const b = window.AndroidBridge;
+    return b && typeof b.watch === 'function' ? b : null;
+  }
+  async function request(path, token, body, method) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 8000);
     try {
-      if (window.AndroidBridge && typeof window.AndroidBridge.watch === 'function') {
-        window.AndroidBridge.watch(String(s.token));
-        done = true;
-        return;
-      }
-    } catch (e) {}
-    // 2) في المتصفح: Web Push
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    if (typeof Notification !== 'undefined' && Notification.permission === 'denied') return;
-    busy = true; tries++;
-    var base = api(), tok = s.token;
-    navigator.serviceWorker.ready.then(function (reg) {
-      return reg.pushManager.getSubscription().then(function (sub) {
-        if (sub) return sub;
-        return fetch(base + '/api/push/key').then(function (r) { return r.json(); }).then(function (j) {
-          if (!j || !j.key) throw new Error('no key');
-          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(j.key) });
-        });
-      }).then(function (sub) {
-        var body = sub.toJSON ? sub.toJSON() : sub;
-        return fetch(base + '/api/push/subscribe', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok },
-          body: JSON.stringify({ subscription: body })
-        }).then(function (r) { if (r.ok) done = true; });
+      return await fetch(api() + path, {
+        method: method || 'POST', signal: abort.signal, keepalive: true,
+        ...(token ? { headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify(body) } : {}),
       });
-    }).catch(function () {
-      // مفيش إذن أو المتصفح رفض: الإشعارات مش هتشتغل، وباقي التطبيق شغال عادي
-    }).then(function () { busy = false; });
+    } finally { clearTimeout(timer); }
   }
-  window.addEventListener('load', register);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) register(); });
-  document.addEventListener('click', function () { if (!done && tries < 3) register(); }, true);
-  setInterval(function () { if (!done && tries < 20) register(); }, 15000);
+  let seen = sessionToken(), registered = '', lastNativeWatch = 0;
+  let queue = Promise.resolve(), enrolling = false, permissionAsked = false;
+  function enqueue(work) {
+    const next = queue.then(work);
+    queue = next.catch(() => {});
+    return next;
+  }
+  async function webRegistration() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
+    return navigator.serviceWorker.getRegistration();
+  }
+  async function detach(oldToken) {
+    const native = bridge();
+    if (native) {
+      if (typeof native.unwatch === 'function') {
+        native.unwatch();
+      } else if (oldToken && typeof native.pushToken === 'function') {
+        const token = native.pushToken();
+        if (token) await request('/api/push/device/delete', oldToken, { token });
+      }
+      return;
+    }
+    const reg = await webRegistration();
+    if (!reg) return;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      // Invalidate the delivery endpoint locally even if offline or the auth token has expired.
+      const remote = oldToken ? request('/api/push/unsubscribe', oldToken, { endpoint: sub.endpoint }) : Promise.resolve();
+      await Promise.allSettled([sub.unsubscribe(), remote]);
+      if (await reg.pushManager.getSubscription()) throw new Error('Could not remove old push subscription');
+    }
+    if (reg.getNotifications) (await reg.getNotifications()).forEach(n => n.close());
+  }
+  let retiring = "";
+  function change(previous, next) {
+    seen = next;
+    registered = '';
+    lastNativeWatch = 0;
+    if (previous && previous !== next) {
+      const native = bridge();
+      // Clear native ownership immediately. The bridge serializes its network writes.
+      if (native && typeof native.unwatch === 'function') {
+        native.unwatch();
+      } else {
+        retiring = previous;
+        enqueue(async () => {
+          await detach(previous);
+          if (retiring === previous) retiring = '';
+        }).catch(() => {});
+      }
+    }
+    if (next) window.setTimeout(() => register(false), 0);
+  }
+  window.__tmPushSessionChanged = change;
+  async function register(fromGesture) {
+    const token = sessionToken();
+    if (token !== seen) change(seen, token);
+    if (!token || enrolling) {
+      if (!token && retiring && !enrolling) {
+        enrolling = true;
+        const old = retiring;
+        enqueue(async () => {
+          if (retiring !== old) return;
+          await detach(old);
+          if (retiring === old) retiring = '';
+        }).catch(() => {}).finally(() => { enrolling = false; });
+      }
+      return;
+    }
+    const native = bridge();
+    if (native) {
+      if (Date.now() - lastNativeWatch < 30000) return;
+      lastNativeWatch = Date.now();
+      if (typeof native.unwatch === 'function') {
+        try { native.watch(token); } catch (e) { lastNativeWatch = 0; }
+      } else {
+        enqueue(async () => {
+          if (retiring) {
+            const old = retiring;
+            await detach(old);
+            if (retiring === old) retiring = '';
+          }
+          if (token === sessionToken()) native.watch(token);
+        }).catch(() => { lastNativeWatch = 0; });
+      }
+      return;
+    }
+    if (registered === token || typeof Notification === 'undefined' || Notification.permission === 'denied') return;
+    enrolling = true;
+    try {
+      // Prompt only on a click; a previously granted permission needs no prompt.
+      if (Notification.permission === 'default') {
+        if (!fromGesture || permissionAsked || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+        permissionAsked = true;
+        if (await Notification.requestPermission() !== 'granted') return;
+      }
+      await enqueue(async () => {
+        if (retiring) {
+          const old = retiring;
+          await detach(old);
+          if (retiring === old) retiring = '';
+        }
+        if (token !== sessionToken()) return;
+        const reg = await webRegistration();
+        if (!reg || !reg.active) return;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          const res = await request('/api/push/key', '', null, 'GET');
+          if (!res.ok) return;
+          const config = await res.json();
+          if (!config.key || token !== sessionToken()) return;
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(config.key) });
+        }
+        if (token !== sessionToken()) return;
+        const res = await request('/api/push/subscribe', token, { subscription: sub.toJSON() });
+        if (res.ok && token === sessionToken()) registered = token;
+      });
+    } catch (e) {
+      // The main app works without push. The interval retries when the browser permits it.
+    } finally { enrolling = false; }
+  }
+  window.addEventListener('load', () => register(false));
+  window.addEventListener('storage', e => {
+    if (e.key === 'tm_session' || e.key === null) register(false);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) register(false); });
+  document.addEventListener('click', e => {
+    if (e.isTrusted) register(true);
+  });
+  setInterval(() => { if (!document.hidden) register(false); }, 15000);
 })();
 </script>
 </body>
