@@ -9379,6 +9379,7 @@ const uf = (e, t, s) =>
     }),
   hf = () => S("/api/owner/nurses/all"),
   hfq = (q) => S("/api/owner/nurses/all?q=" + encodeURIComponent(q)),
+  hinc = () => S("/api/owner/nurses/incomplete"),
   ff = (e, t) =>
     S(`/api/owner/nurses/${encodeURIComponent(e)}/feature`, {
       body: { featured: t },
@@ -19398,497 +19399,428 @@ function Mx({ s: e }) {
       c("");
     }
   };
-  return n.jsxs("div", {
-    className: "tm-home",
-    children: [
-      n.jsx("h2", {
-        className: "tm-tab-title",
-        children: "مراجعة طلبات التوثيق",
-      }),
-      b &&
-        n.jsxs("div", {
-          id: "tm-user-counts",
-          className: "tm-me-card",
-          style: { margin: "8px 0" },
-          children: [
-            n.jsxs("div", {
-              className: "tm-me-row",
-              children: [
-                n.jsx("span", { children: "ممرضين مسجلين" }),
-                n.jsx("strong", { children: b.nurses }),
-              ],
-            }),
-            n.jsxs("div", {
-              className: "tm-me-row",
-              children: [
-                n.jsx("span", { children: "مرضى مسجلين" }),
-                n.jsx("strong", { children: b.patients }),
-              ],
-            }),
-            n.jsxs("div", {
-              className: "tm-me-row",
-              children: [
-                n.jsx("span", { children: "الإجمالي" }),
-                n.jsx("strong", { children: b.total }),
-              ],
-            }),
-          ],
-        }),
-      t === null &&
-        !r &&
-        n.jsx("p", { className: "tm-card-sub", children: "بنجيب الطلبات..." }),
-      r &&
-        n.jsxs(Q, {
-          title: "مشكلة في الاتصال",
-          tone: "warning",
-          children: [
-            r,
-            " ",
-            n.jsx("button", {
-              type: "button",
-              className: "tm-link",
-              onClick: k,
-              children: "إعادة المحاولة",
-            }),
-          ],
-        }),
-      t !== null &&
-        !r &&
-        t.length === 0 &&
-        n.jsx(Q, {
-          title: "مفيش طلبات مستنية ✅",
-          tone: "note",
-          children:
-            "أول ما ممرض يسجل ويرفع مستنداته، أو ممرض موثّق يرفع ترخيصه، هيظهر هنا فورًا.",
-        }),
-      (t || []).some((j) => j.status === "verified" && j.license_pending) &&
-        n.jsx("div", {
-          className: "tm-sec-head",
-          children: n.jsx("h2", { children: "تراخيص بانتظار مراجعتك" }),
-        }),
-      (t || [])
-        .filter((j) => j.status === "verified" && j.license_pending)
-        .map((j) =>
-          n.jsxs(
-            "div",
-            {
-              className: "tm-card",
-              children: [
-                n.jsxs("strong", {
-                  children: [
-                    j.name,
-                    " ",
-                    n.jsxs("span", {
-                      className: "tm-card-sub",
-                      children: ["(", j.title, ")"],
-                    }),
-                  ],
-                }),
-                n.jsxs("div", {
-                  className: "tm-card-sub",
-                  children: [
-                    j.area,
-                    " · رقم الترخيص: ",
-                    n.jsx("bdi", { children: j.license_no || "-" }),
-                    " · رقم عضوية الكارنيه: ",
-                    n.jsx("bdi", { children: j.syndicate_card || "-" }),
-                    " · موبايل: ",
-                    n.jsx("bdi", { children: j.phone || "-" }),
-                  ],
-                }),
-                n.jsx("div", {
-                  className: "tm-card-sub",
-                  style: { color: "#b45309" },
-                  children:
-                    "ممرض رفع ترخيص مزاولة المهنة (اختياري). اعتماده بيفتحله الشارة الزرقاء، وصورته بتتمسح بعد قرارك. حسابه ظاهر للمرضى عادي.",
-                }),
-                n.jsx("div", {
-                  style: { display: "flex", gap: 8, margin: "10px 0" },
-                  children: (j.documents || []).map((v) =>
-                    n.jsxs(
-                      "figure",
-                      {
-                        style: { margin: 0, width: "31%", cursor: "zoom-in" },
-                        onClick: () => {
-                          const T = x(j).findIndex((L) => L.kind === v);
-                          T >= 0 && u({ nurseId: j.id, idx: T });
-                        },
-                        children: [
-                          l[j.id + ":" + v]
-                            ? n.jsx("img", {
-                                src: l[j.id + ":" + v],
-                                alt: $n[v] || v,
-                                style: {
-                                  width: "100%",
-                                  borderRadius: 10,
-                                  border: "1px solid #e2e8f0",
-                                },
-                              })
-                            : n.jsx("div", {
-                                style: {
-                                  width: "100%",
-                                  aspectRatio: "3/4",
-                                  borderRadius: 10,
-                                  background: "#f1f5f9",
-                                },
-                              }),
-                          n.jsx("figcaption", {
-                            style: {
-                              fontSize: 12,
-                              textAlign: "center",
-                              color: "#475569",
-                              marginTop: 4,
-                            },
-                            children: $n[v] || v,
-                          }),
-                        ],
-                      },
-                      v,
-                    ),
-                  ),
-                }),
-                n.jsxs("label", {
-                  className: "tm-card-sub",
-                  style: {
-                    display: "flex",
-                    gap: 8,
-                    alignItems: "center",
-                    margin: "8px 0",
-                    fontWeight: 700,
-                  },
-                  children: [
-                    n.jsx("input", {
-                      type: "checkbox",
-                      id: "tm-name-ok-" + j.id,
-                      checked: !!o[j.id],
-                      onChange: (v) => h({ ...o, [j.id]: v.target.checked }),
-                    }),
-                    n.jsxs("span", {
-                      children: [
-                        "الاسم مطابق: «",
-                        j.name,
-                        "» زي بطاقة الرقم القومي وكارنيه النقابة والترخيص",
-                      ],
-                    }),
-                  ],
-                }),
-                n.jsxs("div", {
-                  style: { display: "flex", gap: 8, marginTop: 8 },
-                  children: [
-                    n.jsx("button", {
-                      type: "button",
-                      className: "tm-mini primary",
-                      disabled: a === j.id,
-                      onClick: () => C(j, "verify"),
-                      children: "اعتماد الترخيص ✓",
-                    }),
-                    n.jsx("button", {
-                      type: "button",
-                      className: "tm-mini",
-                      disabled: a === j.id,
-                      onClick: () => C(j, "license-reject"),
-                      children: "رفض الترخيص ✗",
-                    }),
-                  ],
-                }),
-              ],
-            },
-            j.id,
-          ),
-        ),
-      (t || []).some((j) => !(j.status === "verified" && j.license_pending)) &&
-        n.jsx("div", {
-          className: "tm-sec-head",
-          children: n.jsx("h2", { children: "طلبات توثيق جديدة" }),
-        }),
-      (t || [])
-        .filter((j) => !(j.status === "verified" && j.license_pending))
-        .map((j) =>
-          n.jsxs(
-            "div",
-            {
-              className: "tm-card",
-              children: [
-                n.jsxs("strong", {
-                  children: [
-                    j.name,
-                    " ",
-                    n.jsxs("span", {
-                      className: "tm-card-sub",
-                      children: ["(", j.title, ")"],
-                    }),
-                  ],
-                }),
-                n.jsxs("div", {
-                  className: "tm-card-sub",
-                  children: [
-                    "تاريخ انتهاء كارنيه النقابة: ",
-                    n.jsx("bdi", { children: j.card_expiry || "-" }),
-                  ],
-                }),
-                n.jsxs("div", {
-                  className: "tm-card-sub",
-                  children: [
-                    j.area,
-                    " · خبرة ",
-                    j.years || 0,
-                    " سنين · رقم الترخيص: ",
-                    n.jsx("bdi", { children: j.license_no || "-" }),
-                    " · رقم عضوية الكارنيه: ",
-                    n.jsx("bdi", { children: j.syndicate_card || "-" }),
-                  ],
-                }),
-                n.jsxs("div", {
-                  className: "tm-card-sub",
-                  children: [
-                    "موبايل: ",
-                    n.jsx("bdi", { children: j.phone || "-" }),
-                  ],
-                }),
-                n.jsx("div", {
-                  className: "tm-card-sub",
-                  children: (j.services || [])
-                    .map((v) => `${v.name} (${v.price} ج)`)
-                    .join("، "),
-                }),
-                n.jsx("div", {
-                  style: { display: "flex", gap: 8, margin: "10px 0" },
-                  children: (j.documents || []).map((v) =>
-                    n.jsxs(
-                      "figure",
-                      {
-                        style: { margin: 0, width: "31%", cursor: "zoom-in" },
-                        onClick: () => {
-                          const T = x(j).findIndex((L) => L.kind === v);
-                          T >= 0 && u({ nurseId: j.id, idx: T });
-                        },
-                        children: [
-                          l[j.id + ":" + v]
-                            ? n.jsx("img", {
-                                src: l[j.id + ":" + v],
-                                alt: $n[v] || v,
-                                style: {
-                                  width: "100%",
-                                  borderRadius: 10,
-                                  border: "1px solid #e2e8f0",
-                                },
-                              })
-                            : n.jsx("div", {
-                                style: {
-                                  width: "100%",
-                                  aspectRatio: "3/4",
-                                  borderRadius: 10,
-                                  background: "#f1f5f9",
-                                },
-                              }),
-                          n.jsx("figcaption", {
-                            style: {
-                              fontSize: 12,
-                              textAlign: "center",
-                              color: "#475569",
-                              marginTop: 4,
-                            },
-                            children: $n[v] || v,
-                          }),
-                        ],
-                      },
-                      v,
-                    ),
-                  ),
-                }),
-                !(j.documents || []).includes("license") &&
-                  n.jsx("div", {
-                    className: "tm-card-sub",
-                    style: { color: "#b45309" },
-                    children: "تنبيه: مرفعش ترخيص مزاولة المهنة.",
-                  }),
-                n.jsxs("label", {
-                  className: "tm-card-sub",
-                  style: {
-                    display: "flex",
-                    gap: 8,
-                    alignItems: "center",
-                    margin: "8px 0",
-                    fontWeight: 700,
-                  },
-                  children: [
-                    n.jsx("input", {
-                      type: "checkbox",
-                      id: "tm-name-ok-" + j.id,
-                      checked: !!o[j.id],
-                      onChange: (v) => h({ ...o, [j.id]: v.target.checked }),
-                    }),
-                    n.jsxs("span", {
-                      children: [
-                        "الاسم مطابق: «",
-                        j.name,
-                        "» زي بطاقة الرقم القومي وكارنيه النقابة والترخيص",
-                      ],
-                    }),
-                  ],
-                }),
-                n.jsxs("div", {
-                  style: { display: "flex", gap: 8, marginTop: 8 },
-                  children: [
-                    n.jsx("button", {
-                      type: "button",
-                      className: "tm-mini primary",
-                      disabled: a === j.id,
-                      onClick: () => C(j, "verify"),
-                      children: "قبول وتوثيق ✓",
-                    }),
-                    n.jsx("button", {
-                      type: "button",
-                      className: "tm-mini",
-                      disabled: a === j.id,
-                      onClick: () => C(j, "fixname"),
-                      children: "اطلب تصحيح الاسم",
-                    }),
-                    n.jsx("button", {
-                      type: "button",
-                      className: "tm-mini",
-                      disabled: a === j.id,
-                      onClick: () => C(j, "reject"),
-                      children: "رفض ✗",
-                    }),
-                  ],
-                }),
-              ],
-            },
-            j.id,
-          ),
-        ),
-      n.jsx("div", {
-        className: "tm-sec-head",
-        style: { marginTop: 22 },
-        children: n.jsx("h2", { children: "الظهور المدفوع «مميز»" }),
-      }),
-      n.jsx("p", {
-        className: "tm-card-sub",
-        style: { marginBottom: 8 },
-        children:
-          "علامة «مميز» بتدي الممرض أولوية في أول الاقتراحات، وبتوضح للمريض إن الظهور ده مدفوع. شرطها: ترخيص سليم + تقييم ٤ نجوم أو أكتر من ٣ تقييمات على الأقل. (التحصيل الإلكتروني لسه مش متاح — العلامة بتتدار يدويًا لحد ما بوابة الدفع تتوفر.)",
-      }),
-      n.jsx("input", {
-        className: "tm-input",
-        id: "tm-owner-nurse-search",
-        type: "search",
-        placeholder: "ابحث عن أي ممرض: الاسم أو المنطقة أو الخدمة أو الموبايل",
-        value: sq,
-        onChange: (ev) => setSq(ev.target.value),
-        style: { marginBottom: 10 },
-      }),
-      sr !== null &&
-        sq.trim().length >= 2 &&
-        n.jsx("p", {
-          className: "tm-card-sub",
-          children: `نتيجة البحث: ${sr.length} (بيشمل الممرضين المخفيين والمرفوضين)`,
-        }),
-      f.length === 0 &&
-        n.jsx("p", {
-          className: "tm-card-sub",
-          children:
-            sr !== null && sq.trim().length >= 2
-              ? "مفيش ممرض بالاسم ده."
-              : "مفيش ممرضين موثّقين ظاهرين دلوقتي.",
-        }),
-      f.map((j) =>
-        n.jsxs(
-          "div",
+  const [inc, setInc] = m.useState(null),
+    [incErr, setIncErr] = m.useState(""),
+    [sec, setSec] = m.useState("");
+  const loadInc = m.useCallback(() => {
+    hinc()
+      .then((v) => {
+        (setInc(v), setIncErr(""));
+      })
+      .catch((v) => {
+        setIncErr(v instanceof H ? v.message : "حصلت مشكلة في جلب القائمة");
+      });
+  }, []);
+  m.useEffect(() => {
+    loadInc();
+  }, [loadInc]);
+  const E = (tag, props, ...kids) => {
+    const p = Object.assign({}, props || {});
+    if (kids.length) p.children = kids.length === 1 ? kids[0] : kids;
+    return n.jsx(tag, p);
+  };
+  const vdIcon = (kind) => {
+    const d = {
+      clipboard: "M9 4.5h6M9 4.5A1.8 1.8 0 0 0 7.2 6.3v12.4A1.8 1.8 0 0 0 9 20.5h6a1.8 1.8 0 0 0 1.8-1.8V6.3A1.8 1.8 0 0 0 15 4.5M9 4.5V3.4h6v1.1M9.4 10.2h5.2M9.4 14h3.6",
+      card: "M3.2 7.4A2.2 2.2 0 0 1 5.4 5.2h13.2a2.2 2.2 0 0 1 2.2 2.2v9.2a2.2 2.2 0 0 1-2.2 2.2H5.4a2.2 2.2 0 0 1-2.2-2.2zM3.2 10.6h17.6M7.2 14.6h3.2",
+      person: "M12 11.2a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8zM5.4 20c0-3.2 3-5.3 6.6-5.3s6.6 2.1 6.6 5.3",
+      check: "M12 20.6a8.6 8.6 0 1 0 0-17.2 8.6 8.6 0 0 0 0 17.2zM8.6 12.1l2.4 2.4 4.5-4.8",
+      search: "M11 17.6a6.6 6.6 0 1 0 0-13.2 6.6 6.6 0 0 0 0 13.2zM19.8 19.8l-3.5-3.5",
+      star: "M12 4.4l2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.5-4.6 2.5.9-5.1-3.8-3.6 5.2-.8z",
+    }[kind];
+    return E(
+      "svg",
+      { viewBox: "0 0 24 24", width: 17, height: 17, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+      E("path", { d: d }),
+    );
+  };
+  const fmtDay = (iso) => {
+    if (!iso) return "—";
+    try {
+      return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+    } catch (err) {
+      return String(iso).slice(0, 10);
+    }
+  };
+  const MISSING = {
+    profile: "لسه مكتبش بيانات الملف",
+    id_card: "مرفعش صورة بطاقة الرقم القومي",
+    syndicate: "مرفعش صورة كارنيه النقابة",
+  };
+  const VD_CSS =
+    ".tm-vd{padding-bottom:26px}" +
+    ".tm-vd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 0 14px}" +
+    ".tm-vd-top h2{margin:0;font-size:19px;line-height:1.35;color:#0f172a}" +
+    ".tm-vd-sub{margin:5px 0 0;font-size:12.5px;color:#64748b;line-height:1.65}" +
+    ".tm-vd-refresh{flex:0 0 auto;width:40px;height:40px;border:1px solid #e2e8f0;background:#fff;color:#1e3a8a;border-radius:13px;font-size:18px;cursor:pointer;font-family:inherit}" +
+    ".tm-vd-refresh:active{background:#eef2ff}" +
+    ".tm-vd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}" +
+    ".tm-vd-stat{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid #e8edf5;background:#fff;border-radius:17px;padding:12px 13px 11px;box-shadow:0 1px 2px #0f172a0d;cursor:pointer;font-family:inherit;text-align:right;width:100%}" +
+    ".tm-vd-stat:active{transform:scale(.98)}" +
+    ".tm-vd-stat .tm-vd-ico{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:7px}" +
+    ".tm-vd-stat .tm-vd-num{font-size:27px;font-weight:800;line-height:1.05;letter-spacing:-.5px}" +
+    ".tm-vd-stat .tm-vd-lbl{font-size:12.5px;font-weight:700;color:#334155;margin-top:2px}" +
+    ".tm-vd-stat .tm-vd-hint{font-size:10.5px;color:#94a3b8;margin-top:1px}" +
+    ".tm-vd-stat.amber .tm-vd-ico{background:#fef3c7;color:#b45309}.tm-vd-stat.amber .tm-vd-num{color:#b45309}" +
+    ".tm-vd-stat.blue .tm-vd-ico{background:#dbeafe;color:#1d4ed8}.tm-vd-stat.blue .tm-vd-num{color:#1d4ed8}" +
+    ".tm-vd-stat.violet .tm-vd-ico{background:#ede9fe;color:#6d28d9}.tm-vd-stat.violet .tm-vd-num{color:#6d28d9}" +
+    ".tm-vd-stat.green .tm-vd-ico{background:#dcfce7;color:#15803d}.tm-vd-stat.green .tm-vd-num{color:#15803d}" +
+    ".tm-vd-strip{display:flex;gap:8px;margin:10px 0 12px}" +
+    ".tm-vd-stripitem{flex:1;background:#fff;border:1px solid #e8edf5;border-radius:14px;padding:9px 6px;text-align:center}" +
+    ".tm-vd-stripitem b{display:block;font-size:17px;color:#0f172a}" +
+    ".tm-vd-stripitem span{font-size:10.5px;color:#64748b}" +
+    ".tm-vd-row{display:flex;align-items:center;gap:11px;width:100%;background:#fff;border:1px solid #e8edf5;border-radius:16px;padding:13px;margin-bottom:9px;cursor:pointer;font-family:inherit;text-align:right;box-shadow:0 1px 2px #0f172a0d}" +
+    ".tm-vd-row:active{background:#f8fafc}" +
+    ".tm-vd-row .tm-vd-ico{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}" +
+    ".tm-vd-row .tm-vd-ico.blue{background:#dbeafe;color:#1d4ed8}" +
+    ".tm-vd-row .tm-vd-ico.gray{background:#f1f5f9;color:#475569}" +
+    ".tm-vd-rowtxt{flex:1;display:flex;flex-direction:column;gap:2px}" +
+    ".tm-vd-rowtxt b{font-size:14px;color:#0f172a}" +
+    ".tm-vd-rowtxt span{font-size:11.5px;color:#64748b;line-height:1.5}" +
+    ".tm-vd-chev{color:#94a3b8;font-size:16px;flex:0 0 auto}" +
+    ".tm-vd-sechead{display:flex;align-items:center;gap:10px;margin:2px 0 4px}" +
+    ".tm-vd-back{border:1px solid #e2e8f0;background:#fff;color:#1e3a8a;border-radius:12px;padding:8px 12px;font-size:13px;font-family:inherit;cursor:pointer;font-weight:700}" +
+    ".tm-vd-back:active{background:#eef2ff}" +
+    ".tm-vd-sechead h2{margin:0;font-size:17px;color:#0f172a}" +
+    ".tm-vd-card{background:#fff;border:1px solid #e8edf5;border-radius:17px;padding:14px;margin:11px 0;box-shadow:0 1px 3px #0f172a0d}" +
+    ".tm-vd-cardhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}" +
+    ".tm-vd-cardhead b{font-size:15.5px;color:#0f172a}" +
+    ".tm-vd-pill{background:#eef2ff;color:#1e40af;font-size:11px;border-radius:999px;padding:3px 9px;font-weight:700}" +
+    ".tm-vd-pill.warn{background:#fef3c7;color:#b45309}" +
+    ".tm-vd-line{font-size:12.5px;color:#475569;line-height:1.75}" +
+    ".tm-vd-docs{display:flex;gap:8px;margin:11px 0 4px;flex-wrap:wrap}" +
+    ".tm-vd-fig{margin:0;width:31%;cursor:zoom-in}" +
+    ".tm-vd-fig img{width:100%;border-radius:11px;border:1px solid #e2e8f0;display:block}" +
+    ".tm-vd-noimg{width:100%;aspect-ratio:3/4;border-radius:11px;background:#f1f5f9}" +
+    ".tm-vd-fig figcaption{font-size:11px;text-align:center;color:#475569;margin-top:4px}" +
+    ".tm-vd-note{background:#fffbeb;color:#92400e;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.7;margin:9px 0}" +
+    ".tm-vd-check{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;font-weight:700;color:#334155;margin:10px 0;line-height:1.6}" +
+    ".tm-vd-check input{width:20px;height:20px;flex:0 0 auto;margin-top:1px}" +
+    ".tm-vd-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}" +
+    ".tm-vd-btn{flex:1;min-width:96px;border:1px solid #e2e8f0;background:#f8fafc;color:#1e3a8a;border-radius:12px;padding:11px 8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}" +
+    ".tm-vd-btn.ok{background:#16a34a;border-color:#16a34a;color:#fff}" +
+    ".tm-vd-btn.danger{background:#fff;border-color:#fecaca;color:#b91c1c}" +
+    ".tm-vd-btn:disabled{opacity:.55}" +
+    ".tm-vd-person{background:#fff;border:1px solid #e8edf5;border-radius:17px;padding:13px;margin:10px 0;box-shadow:0 1px 3px #0f172a0d}" +
+    ".tm-vd-prow{display:flex;align-items:center;gap:10px}" +
+    ".tm-vd-avatar{width:40px;height:40px;border-radius:50%;background:#ede9fe;color:#6d28d9;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:0 0 auto}" +
+    ".tm-vd-pinfo{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}" +
+    ".tm-vd-pinfo b{font-size:14.5px;color:#0f172a}" +
+    ".tm-vd-psub{font-size:11.5px;color:#64748b}" +
+    ".tm-vd-call{flex:0 0 auto;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:11px;padding:8px 13px;font-size:12.5px;font-weight:700;text-decoration:none}" +
+    ".tm-vd-pmeta{font-size:11.5px;color:#64748b;margin:8px 0 7px;direction:rtl}" +
+    ".tm-vd-chips{display:flex;flex-wrap:wrap;gap:6px}" +
+    ".tm-vd-chip{font-size:11px;border-radius:999px;padding:4px 10px;background:#f1f5f9;color:#475569}" +
+    ".tm-vd-chip.warn{background:#fef3c7;color:#b45309}" +
+    ".tm-vd-empty{background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:20px 14px;text-align:center;color:#64748b;font-size:13px;margin:12px 0}" +
+    ".tm-vd-loading{color:#64748b;font-size:13px;padding:14px 4px}" +
+    ".tm-vd-err{background:#fef2f2;color:#b91c1c;border-radius:13px;padding:11px 13px;font-size:12.5px;margin:12px 0;line-height:1.7}" +
+    ".tm-vd-sec{margin-top:6px}" +
+    ".tm-vd-search{width:100%;border:1px solid #e2e8f0;border-radius:13px;padding:12px 14px;font-size:14px;font-family:inherit;background:#fff;margin:10px 0 4px}";
+  const docGrid = (j) =>
+    E(
+      "div",
+      { className: "tm-vd-docs" },
+      (j.documents || []).map((v) =>
+        E(
+          "figure",
           {
-            className: "tm-card",
-            children: [
-              n.jsxs("strong", {
-                children: [
-                  j.name,
-                  " ",
-                  n.jsxs("span", {
-                    className: "tm-card-sub",
-                    children: ["(", j.title, ")"],
-                  }),
-                  " ",
-                  j.badge && n.jsx(Ln, {}),
-                  " ",
-                  j.featured &&
-                    n.jsx("span", {
-                      className: "tm-sponsored",
-                      children: "مميز",
-                    }),
-                  j.hidden &&
-                    n.jsx("span", {
-                      className: "tm-card-sub",
-                      children: " · مخفي عن المرضى (" + (j.status === "rejected" ? "مرفوض" : "الكارنيه منتهي أو غير مكتمل") + ")",
-                    }),
-                ],
-              }),
-              n.jsxs("div", {
-                className: "tm-card-sub",
-                children: [
-                  j.phone ? j.phone + " · " : "",
-                  j.area,
-                  "، ",
-                  j.gov,
-                  " · ",
-                  j.ratings_count
-                    ? `★ ${j.rating} من ${j.ratings_count} تقييم · ${j.visits} زيارة`
-                    : "لسه مفيش تقييمات",
-                ],
-              }),
-              n.jsxs("div", {
-                style: { display: "flex", gap: 8, marginTop: 8 },
-                children: [
-                  n.jsx("button", {
-                    type: "button",
-                    className: j.featured ? "tm-mini" : "tm-mini primary",
-                    disabled: a === j.id,
-                    onClick: () => d(j),
-                    children: j.featured ? "إيقاف «مميز»" : "تفعيل «مميز»",
-                  }),
-                  n.jsx("button", {
-                    type: "button",
-                    className: "tm-mini",
-                    id: "tm-grant-" + j.id,
-                    disabled: a === j.id,
-                    onClick: async () => {
-                      c(j.id);
-                      try {
-                        (await mp(j.id, j.badge ? 0 : 30),
-                          e.toast(
-                            j.badge ? "اتشالت الشارة" : "اتفعّلت الشارة 30 يوم",
-                          ),
-                          y());
-                      } catch (v) {
-                        e.toast(v instanceof H ? v.message : "حصلت مشكلة");
-                      } finally {
-                        c("");
-                      }
-                    },
-                    children: j.badge ? "شيل الشارة" : "فعّل الشارة 30 يوم",
-                  }),
-                ],
-              }),
-            ],
+            className: "tm-vd-fig",
+            onClick: () => {
+              const T = x(j).findIndex((L) => L.kind === v);
+              if (T >= 0) u({ nurseId: j.id, idx: T });
+            },
           },
-          j.id,
+          l[j.id + ":" + v]
+            ? E("img", { src: l[j.id + ":" + v], alt: $n[v] || v })
+            : E("div", { className: "tm-vd-noimg" }),
+          E("figcaption", null, $n[v] || v),
         ),
       ),
-      p &&
-        (() => {
+    );
+  const nameCheck = (j) =>
+    E(
+      "label",
+      { className: "tm-vd-check" },
+      E("input", {
+        type: "checkbox",
+        checked: !!o[j.id],
+        onChange: (v) => h(Object.assign({}, o, { [j.id]: v.target.checked })),
+      }),
+      E("span", null, "الاسم مطابق: «" + j.name + "» زي بطاقة الرقم القومي وكارنيه النقابة"),
+    );
+  const pendingCard = (j) =>
+    E(
+      "div",
+      { className: "tm-vd-card" },
+      E("div", { className: "tm-vd-cardhead" }, E("b", null, j.name), E("span", { className: "tm-vd-pill" }, j.title || "ممرض")),
+      E("div", { className: "tm-vd-line" }, "موبايل: " + (j.phone || "—")),
+      E("div", { className: "tm-vd-line" }, (j.area || "—") + " · خبرة " + (j.years || 0) + " سنين"),
+      E("div", { className: "tm-vd-line" }, "عضوية الكارنيه: " + (j.syndicate_card || "—") + " · انتهاء الكارنيه: " + (j.card_expiry || "—")),
+      E("div", { className: "tm-vd-line" }, "رقم الترخيص: " + (j.license_no || "—")),
+      (j.services || []).length ? E("div", { className: "tm-vd-line" }, j.services.map((v) => v.name + " (" + v.price + " ج)").join("، ")) : null,
+      docGrid(j),
+      (j.documents || []).indexOf("license") < 0 ? E("div", { className: "tm-vd-note" }, "مرفعش ترخيص مزاولة المهنة (اختياري).") : null,
+      nameCheck(j),
+      E(
+        "div",
+        { className: "tm-vd-actions" },
+        E("button", { type: "button", className: "tm-vd-btn ok", disabled: a === j.id, onClick: () => C(j, "verify") }, "قبول وتوثيق ✓"),
+        E("button", { type: "button", className: "tm-vd-btn", disabled: a === j.id, onClick: () => C(j, "fixname") }, "اطلب تصحيح الاسم"),
+        E("button", { type: "button", className: "tm-vd-btn danger", disabled: a === j.id, onClick: () => C(j, "reject") }, "رفض ✗"),
+      ),
+    );
+  const licenseCard = (j) =>
+    E(
+      "div",
+      { className: "tm-vd-card" },
+      E("div", { className: "tm-vd-cardhead" }, E("b", null, j.name), E("span", { className: "tm-vd-pill" }, j.title || "ممرض")),
+      E("div", { className: "tm-vd-line" }, (j.area || "—") + " · موبايل: " + (j.phone || "—")),
+      E("div", { className: "tm-vd-line" }, "رقم الترخيص: " + (j.license_no || "—") + " · عضوية الكارنيه: " + (j.syndicate_card || "—")),
+      E("div", { className: "tm-vd-note" }, "اعتماد الترخيص بيفتح للممرض الشارة الزرقاء، وصورة الترخيص بتتمسح بعد قرارك. حسابه ظاهر للمرضى عادي."),
+      docGrid(j),
+      nameCheck(j),
+      E(
+        "div",
+        { className: "tm-vd-actions" },
+        E("button", { type: "button", className: "tm-vd-btn ok", disabled: a === j.id, onClick: () => C(j, "verify") }, "اعتماد الترخيص ✓"),
+        E("button", { type: "button", className: "tm-vd-btn danger", disabled: a === j.id, onClick: () => C(j, "license-reject") }, "رفض الترخيص ✗"),
+      ),
+    );
+  const nurseRow = (j) =>
+    E(
+      "div",
+      { className: "tm-vd-card" },
+      E(
+        "div",
+        { className: "tm-vd-cardhead" },
+        E("b", null, j.name),
+        E("span", { className: "tm-vd-pill" }, j.title || "ممرض"),
+        j.badge ? E(Ln, {}) : null,
+        j.featured ? E("span", { className: "tm-sponsored" }, "مميز") : null,
+        j.hidden ? E("span", { className: "tm-vd-pill warn" }, j.status === "rejected" ? "مرفوض" : "مخفي عن المرضى") : null,
+      ),
+      E(
+        "div",
+        { className: "tm-vd-line" },
+        (j.phone ? j.phone + " · " : "") + (j.area || "") + (j.gov ? "، " + j.gov : "") + " · " + (j.ratings_count ? "★ " + j.rating + " من " + j.ratings_count + " تقييم · " + j.visits + " زيارة" : "لسه مفيش تقييمات"),
+      ),
+      E(
+        "div",
+        { className: "tm-vd-actions" },
+        E(
+          "button",
+          { type: "button", className: "tm-vd-btn" + (j.featured ? "" : " ok"), disabled: a === j.id, onClick: () => d(j) },
+          j.featured ? "إيقاف «مميز»" : "تفعيل «مميز»",
+        ),
+        E(
+          "button",
+          {
+            type: "button",
+            className: "tm-vd-btn",
+            disabled: a === j.id,
+            onClick: async () => {
+              c(j.id);
+              try {
+                (await mp(j.id, j.badge ? 0 : 30),
+                  e.toast(j.badge ? "اتشالت الشارة" : "اتفعّلت الشارة 30 يوم"),
+                  y());
+              } catch (v) {
+                e.toast(v instanceof H ? v.message : "حصلت مشكلة");
+              } finally {
+                c("");
+              }
+            },
+          },
+          j.badge ? "شيل الشارة" : "فعّل الشارة 30 يوم",
+        ),
+      ),
+    );
+  const statCard = (key, icon, tone, value, label, hint) =>
+    E(
+      "button",
+      { type: "button", className: "tm-vd-stat " + tone, onClick: () => openSec(key) },
+      E("span", { className: "tm-vd-ico" }, vdIcon(icon)),
+      E("span", { className: "tm-vd-num" }, value === null || value === undefined ? "—" : String(value)),
+      E("span", { className: "tm-vd-lbl" }, label),
+      E("span", { className: "tm-vd-hint" }, hint),
+    );
+  const secHead = (title, sub) =>
+    E(
+      "div",
+      null,
+      E(
+        "div",
+        { className: "tm-vd-sechead" },
+        E("button", { type: "button", className: "tm-vd-back", onClick: () => openSec("") }, "‹ رجوع"),
+        E("h2", null, title),
+      ),
+      sub ? E("p", { className: "tm-vd-sub" }, sub) : null,
+    );
+  const emptyBox = (txt) => E("div", { className: "tm-vd-empty" }, txt);
+  const loadingLine = (txt) => E("div", { className: "tm-vd-loading" }, txt || "بنجيب البيانات...");
+  const refreshAll = () => {
+    (k(), y(), loadInc());
+  };
+  const openSec = (key) => {
+    setSec(key);
+    try {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      window.scrollTo(0, 0);
+    }
+  };
+  const pendingAll = (t || []).filter((j) => !(j.status === "verified" && j.license_pending));
+  const licenseRows = (t || []).filter((j) => j.status === "verified" && j.license_pending);
+  const readyDocs = (j) => (j.documents || []).indexOf("id_card") >= 0 && (j.documents || []).indexOf("syndicate") >= 0;
+  const newRows = pendingAll.filter(readyDocs);
+  const waitingDocs = pendingAll.filter((j) => !readyDocs(j));
+  const incItems = (inc && inc.items) || [];
+  const cInc = (inc && inc.counts) || {};
+  const nPatients = cInc.patients === undefined ? (b ? b.patients : null) : cInc.patients;
+  const nNurses = cInc.nurses === undefined ? (b ? b.nurses : null) : cInc.nurses;
+  const nTotal = cInc.total === undefined ? (b ? b.total : null) : cInc.total;
+  const incompleteCard = (j) =>
+    E(
+      "div",
+      { className: "tm-vd-person" },
+      E(
+        "div",
+        { className: "tm-vd-prow" },
+        E("span", { className: "tm-vd-avatar" }, String(j.name || "?").trim().charAt(0) || "?"),
+        E(
+          "div",
+          { className: "tm-vd-pinfo" },
+          E("b", null, j.name || "بدون اسم"),
+          E("span", { className: "tm-vd-psub" }, j.has_profile ? (j.title || "ممرض") + (j.area ? " · " + j.area : "") : "سجل حساب بس مكتبش بيانات الملف"),
+        ),
+        j.phone ? E("a", { className: "tm-vd-call", href: "tel:" + j.phone }, "اتصال") : null,
+      ),
+      E("div", { className: "tm-vd-pmeta" }, "سجل: " + fmtDay(j.registered_at) + (j.phone ? " · " + j.phone : "")),
+      E(
+        "div",
+        { className: "tm-vd-chips" },
+        (j.missing || []).map((k) => E("span", { className: "tm-vd-chip warn" }, MISSING[k] || k)),
+      ),
+    );
+  const sectionBody = () => {
+    if (sec === "pending")
+      return E(
+        "div",
+        { className: "tm-vd-sec" },
+        secHead("طلبات توثيق جديدة", "راجع المستندات، علّم إن الاسم مطابق، وبعدين وثّق أو ارفض."),
+        r ? E("div", { className: "tm-vd-err" }, r) : null,
+        t === null ? loadingLine() : newRows.length ? newRows.map(pendingCard) : emptyBox("مفيش طلبات مستنية المراجعة دلوقتي ✅"),
+        waitingDocs.length ? E("div", { className: "tm-vd-note" }, "في " + waitingDocs.length + " طلب لسه مرفعوش مستنداتهم — موجودين في كارت «سجلوا ومكملوش الملف».") : null,
+      );
+    if (sec === "licenses")
+      return E(
+        "div",
+        { className: "tm-vd-sec" },
+        secHead("تراخيص بانتظار مراجعتك", "ممرض موثّق رفع ترخيص مزاولة المهنة. اعتماده بيفتحله الشارة الزرقاء."),
+        t === null ? loadingLine() : licenseRows.length ? licenseRows.map(licenseCard) : emptyBox("مفيش تراخيص مستنية مراجعتك ✅"),
+      );
+    if (sec === "incomplete")
+      return E(
+        "div",
+        { className: "tm-vd-sec" },
+        secHead("سجلوا ومكملوش الملف", "سجلوا كممرضين بس ملفهم ناقص، فمش ظاهرين للمرضى ومش بيوصلوا لقائمة المراجعة. كلمهم من رقم التسجيل وكمّلهم."),
+        incErr ? E("div", { className: "tm-vd-err" }, incErr + " — دوس تحديث وجرب تاني.") : null,
+        inc === null ? loadingLine() : incItems.length ? incItems.map(incompleteCard) : emptyBox("تمام — كل الممرضين المسجلين كمّلوا ملفهم ✅"),
+      );
+    if (sec === "all")
+      return E(
+        "div",
+        { className: "tm-vd-sec" },
+        secHead("كل الممرضين", "ابحث بالاسم أو المنطقة أو الخدمة أو الموبايل. البحث بيشمل المخفي والمرفوض كمان."),
+        E("input", {
+          className: "tm-vd-search",
+          type: "search",
+          placeholder: "ابحث عن ممرض...",
+          value: sq,
+          onChange: (ev) => setSq(ev.target.value),
+        }),
+        sr !== null && sq.trim().length >= 2 ? E("p", { className: "tm-vd-sub" }, "نتيجة البحث: " + sr.length) : null,
+        f.length === 0
+          ? emptyBox(sr !== null && sq.trim().length >= 2 ? "مفيش ممرض بالاسم ده." : "مفيش ممرضين موثّقين ظاهرين دلوقتي.")
+          : f.map(nurseRow),
+      );
+    if (sec === "featured")
+      return E(
+        "div",
+        { className: "tm-vd-sec" },
+        secHead("الظهور المدفوع «مميز»", "العلامة بتدي الممرض أولوية في أول الاقتراحات، وبتوضح للمريض إن الظهور مدفوع."),
+        E(
+          "div",
+          { className: "tm-vd-card" },
+          E("div", { className: "tm-vd-line" }, "شرط العلامة: ترخيص سليم + تقييم ٤ نجوم أو أكتر من ٣ تقييمات على الأقل."),
+          E("div", { className: "tm-vd-line" }, "التحصيل الإلكتروني لسه مش متاح، فالعلامة بتتدار يدويًا من قائمة «كل الممرضين»."),
+          E("div", { className: "tm-vd-actions" }, E("button", { type: "button", className: "tm-vd-btn ok", onClick: () => openSec("all") }, "افتح قائمة الممرضين")),
+        ),
+      );
+    return null;
+  };
+  const dashboard = () =>
+    E(
+      "div",
+      null,
+      E(
+        "div",
+        { className: "tm-vd-grid" },
+        statCard("pending", "clipboard", "amber", t === null ? null : newRows.length, "طلبات توثيق جديدة", "مستنية قرارك"),
+        statCard("licenses", "card", "blue", t === null ? null : licenseRows.length, "تراخيص بانتظارك", "بتفتح الشارة الزرقاء"),
+        statCard("incomplete", "person", "violet", inc === null ? null : incItems.length, "سجلوا ومكملوش الملف", "محتاجين متابعة"),
+        statCard("verified", "check", "green", cInc.verified === undefined ? null : cInc.verified, "ممرضين موثّقين", "ظاهرين للمرضى"),
+      ),
+      E(
+        "div",
+        { className: "tm-vd-strip" },
+        E("div", { className: "tm-vd-stripitem" }, E("b", null, nNurses === null ? "—" : String(nNurses)), E("span", null, "ممرضين مسجلين")),
+        E("div", { className: "tm-vd-stripitem" }, E("b", null, nPatients === null ? "—" : String(nPatients)), E("span", null, "مرضى مسجلين")),
+        E("div", { className: "tm-vd-stripitem" }, E("b", null, nTotal === null ? "—" : String(nTotal)), E("span", null, "إجمالي الحسابات")),
+      ),
+      E(
+        "button",
+        { type: "button", className: "tm-vd-row", onClick: () => openSec("all") },
+        E("span", { className: "tm-vd-ico blue" }, vdIcon("search")),
+        E("span", { className: "tm-vd-rowtxt" }, E("b", null, "كل الممرضين والبحث"), E("span", null, "الاسم، الموبايل، الخدمة، وحالة كل ممرض")),
+        E("span", { className: "tm-vd-chev" }, "‹"),
+      ),
+      E(
+        "button",
+        { type: "button", className: "tm-vd-row", onClick: () => openSec("featured") },
+        E("span", { className: "tm-vd-ico gray" }, vdIcon("star")),
+        E("span", { className: "tm-vd-rowtxt" }, E("b", null, "الظهور المدفوع «مميز»"), E("span", null, "شرط العلامة وإزاي تفعّلها أو تشيلها")),
+        E("span", { className: "tm-vd-chev" }, "‹"),
+      ),
+    );
+  return E(
+    "div",
+    { className: "tm-home tm-vd" },
+    E("style", null, VD_CSS),
+    E(
+      "div",
+      { className: "tm-vd-top" },
+      E(
+        "div",
+        null,
+        E("h2", null, "مراجعة طلبات التوثيق"),
+        E("p", { className: "tm-vd-sub" }, sec === "" ? "كل حاجة في كارت لوحدها. دوس على أي كارت يفتحلك اللي جواه." : " "),
+      ),
+      E("button", { type: "button", className: "tm-vd-refresh", onClick: refreshAll, title: "تحديث" }, "⟳"),
+    ),
+    sec === "" ? dashboard() : sectionBody(),
+    p
+      ? (() => {
           const j = (t || []).find((P) => P.id === p.nurseId);
           if (!j) return null;
           const v = x(j);
           return v.length
-            ? n.jsx(kx, {
-                docs: v,
-                index: p.idx % v.length,
-                onClose: () => u(null),
-                onNav: (P) =>
-                  u({ nurseId: p.nurseId, idx: (P + v.length) % v.length }),
-              })
+            ? E(kx, { docs: v, index: p.idx % v.length, onClose: () => u(null), onNav: (P) => u({ nurseId: p.nurseId, idx: (P + v.length) % v.length }) })
             : null;
-        })(),
-    ],
-  });
+        })()
+      : null,
+  );
 }
 const Ix = { week: "أسبوعي", month: "شهري", year: "سنوي" },
   Dx = { week: "في الأسبوع", month: "في الشهر", year: "في السنة" };
