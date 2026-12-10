@@ -19499,6 +19499,7 @@ function Mx({ s: e }) {
     ".tm-vd-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}" +
     ".tm-vd-btn{flex:1;min-width:96px;border:1px solid #e2e8f0;background:#f8fafc;color:#1e3a8a;border-radius:12px;padding:11px 8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}" +
     ".tm-vd-btn.ok{background:#16a34a;border-color:#16a34a;color:#fff}" +
+    ".tm-vd-btn.primary{background:#eef2ff;border-color:#c7d7fe;color:#1e40af}" +
     ".tm-vd-btn.danger{background:#fff;border-color:#fecaca;color:#b91c1c}" +
     ".tm-vd-btn:disabled{opacity:.55}" +
     ".tm-vd-person{background:#fff;border:1px solid #e8edf5;border-radius:17px;padding:13px;margin:10px 0;box-shadow:0 1px 3px #0f172a0d}" +
@@ -19610,7 +19611,7 @@ function Mx({ s: e }) {
         { className: "tm-vd-actions" },
         E(
           "button",
-          { type: "button", className: "tm-vd-btn" + (j.featured ? "" : " ok"), disabled: a === j.id, onClick: () => d(j) },
+          { type: "button", className: "tm-vd-btn" + (j.featured ? "" : " primary"), disabled: a === j.id, onClick: () => d(j) },
           j.featured ? "إيقاف «مميز»" : "تفعيل «مميز»",
         ),
         E(
