@@ -21441,13 +21441,51 @@ Xu(document.getElementById("root")).render(
   let seen = sessionToken(), registered = '', lastNativeWatch = 0;
   let queue = Promise.resolve(), enrolling = false, permissionAsked = false;
   function enqueue(work) {
-    const next = queue.then(work);
+    const next = queue.then(() => {
+      if (!bridge() && navigator.locks) return navigator.locks.request('tamreedy-push-binding', work);
+      return work();
+    });
     queue = next.catch(() => {});
     return next;
   }
   async function webRegistration() {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
     return navigator.serviceWorker.getRegistration();
+  }
+  function workerSupportsBindings(worker) {
+    if (!worker) return Promise.resolve(false);
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const finish = supported => {
+        clearTimeout(timer);
+        channel.port1.close();
+        resolve(supported);
+      };
+      const timer = setTimeout(() => finish(false), 1500);
+      channel.port1.onmessage = e => finish(e.data === 'tm-push-binding-v1');
+      try { worker.postMessage('tm-push-binding-version', [channel.port2]); }
+      catch (e) { finish(false); }
+    });
+  }
+  const bindingCache = 'tamreedy-push-binding-v1';
+  const bindingPath = './.tm-push-binding';
+  function randomBinding() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function loadBinding() {
+    const c = await caches.open(bindingCache);
+    const response = await c.match(bindingPath);
+    return response ? response.json() : null;
+  }
+  async function saveBinding(binding) {
+    const c = await caches.open(bindingCache);
+    if (binding) await c.put(bindingPath, new Response(JSON.stringify(binding)));
+    else await c.delete(bindingPath);
+  }
+  async function sessionMarker(token) {
+    const bytes = new TextEncoder().encode(token);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
   }
   async function detach(oldToken) {
     const native = bridge();
@@ -21462,10 +21500,13 @@ Xu(document.getElementById("root")).render(
     }
     const reg = await webRegistration();
     if (!reg) return;
+    const oldBinding = await loadBinding();
+    if (oldToken && oldBinding && oldBinding.session !== await sessionMarker(oldToken)) return;
+    await saveBinding(null);
     const sub = await reg.pushManager.getSubscription();
     if (sub) {
       // Invalidate the delivery endpoint locally even if offline or the auth token has expired.
-      const remote = oldToken ? request('/api/push/unsubscribe', oldToken, { endpoint: sub.endpoint }) : Promise.resolve();
+      const remote = oldToken ? request('/api/push/unsubscribe', oldToken, { endpoint: sub.endpoint, ...(oldBinding?.id ? {binding_id: oldBinding.id} : {}) }) : Promise.resolve();
       await Promise.allSettled([sub.unsubscribe(), remote]);
       if (await reg.pushManager.getSubscription()) throw new Error('Could not remove old push subscription');
     }
@@ -21542,7 +21583,7 @@ Xu(document.getElementById("root")).render(
         }
         if (token !== sessionToken()) return;
         const reg = await webRegistration();
-        if (!reg || !reg.active) return;
+        if (!reg || !await workerSupportsBindings(reg.active) || token !== sessionToken()) return;
         let sub = await reg.pushManager.getSubscription();
         if (!sub) {
           const res = await request('/api/push/key', '', null, 'GET');
@@ -21552,7 +21593,12 @@ Xu(document.getElementById("root")).render(
           sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(config.key) });
         }
         if (token !== sessionToken()) return;
-        const res = await request('/api/push/subscribe', token, { subscription: sub.toJSON() });
+        const marker = await sessionMarker(token);
+        const current = await loadBinding();
+        const id = current?.session === marker && current.endpoint === sub.endpoint ? current.id : randomBinding();
+        if (token !== sessionToken()) return;
+        await saveBinding({ id, endpoint: sub.endpoint, session: marker });
+        const res = await request('/api/push/subscribe', token, { subscription: sub.toJSON(), binding_id: id });
         if (res.ok && token === sessionToken()) registered = token;
       });
     } catch (e) {
