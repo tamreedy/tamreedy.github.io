@@ -9380,6 +9380,7 @@ const uf = (e, t, s) =>
   hf = () => S("/api/owner/nurses/all"),
   hfq = (q) => S("/api/owner/nurses/all?q=" + encodeURIComponent(q)),
   hinc = () => S("/api/owner/nurses/incomplete"),
+  hndg = (nid, missing) => S("/api/owner/nurses/" + encodeURIComponent(nid) + "/nudge", { body: { missing: missing } }),
   ff = (e, t) =>
     S(`/api/owner/nurses/${encodeURIComponent(e)}/feature`, {
       body: { featured: t },
@@ -9549,7 +9550,7 @@ const ap = (e) => S("/api/appeal", { body: { text: e } }),
       body: { days: t },
     }),
   hp = () => S("/api/owner/user-counts"),
-  ot = { nameAr: "١٫٩٫٧", code: 30 },
+  ot = { nameAr: "١٫٩٫٨", code: 31 },
   vo = "https://tamreedy.github.io/",
   Gi =
     "آخر تحديث: ٩ ديسمبر ٢٠٢٦. النصوص دي اتكتبت وراجعناها بنفسنا على قانون حماية البيانات الشخصية المصري رقم ١٥١ لسنة ٢٠٢٠ ولائحته التنفيذية، ومتراجعتش من محامي. وبتتراجع بشكل دوري.";
@@ -19401,7 +19402,8 @@ function Mx({ s: e }) {
   };
   const [inc, setInc] = m.useState(null),
     [incErr, setIncErr] = m.useState(""),
-    [sec, setSec] = m.useState("");
+    [sec, setSec] = m.useState(""),
+    [ndg, setNdg] = m.useState({});
   const loadInc = m.useCallback(() => {
     hinc()
       .then((v) => {
@@ -19446,6 +19448,23 @@ function Mx({ s: e }) {
     profile: "لسه مكتبش بيانات الملف",
     id_card: "مرفعش صورة بطاقة الرقم القومي",
     syndicate: "مرفعش صورة كارنيه النقابة",
+  };
+  const MISS_SHORT = { profile: "بيانات الملف", id_card: "صورة البطاقة", syndicate: "رقم النقابة" };
+  const missingText = (j) => (j.missing || []).map((k) => MISS_SHORT[k] || k).join("، ").slice(0, 200);
+  const sendNudge = async (j) => {
+    c(j.id);
+    try {
+      const r = await hndg(j.id, missingText(j));
+      const msg = (r && r.message) || "مفيش رد واضح من السيرفر، جرّب تاني.";
+      setNdg((prev) => Object.assign({}, prev, { [j.id]: { text: msg, ok: !!(r && r.ok) } }));
+      e.toast(msg);
+    } catch (v) {
+      const msg = v instanceof H ? v.message : "حصلت مشكلة، جرب تاني";
+      setNdg((prev) => Object.assign({}, prev, { [j.id]: { text: msg, ok: false } }));
+      e.toast(msg);
+    } finally {
+      c("");
+    }
   };
   const VD_CSS =
     ".tm-vd{padding-bottom:26px}" +
@@ -19508,7 +19527,13 @@ function Mx({ s: e }) {
     ".tm-vd-pinfo{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}" +
     ".tm-vd-pinfo b{font-size:14.5px;color:#0f172a}" +
     ".tm-vd-psub{font-size:11.5px;color:#64748b}" +
-    ".tm-vd-call{flex:0 0 auto;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:11px;padding:8px 13px;font-size:12.5px;font-weight:700;text-decoration:none}" +
+    ".tm-vd-pactions{display:flex;gap:8px;margin-top:10px}" +
+    ".tm-vd-call{flex:1;text-align:center;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:700;text-decoration:none}" +
+    ".tm-vd-nudge{flex:1.35;border:1px solid #c7d7fe;background:#eef2ff;color:#1e40af;border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}" +
+    ".tm-vd-nudge:disabled{opacity:.55}" +
+    ".tm-vd-nresult{margin-top:9px;font-size:12px;line-height:1.75;border-radius:11px;padding:8px 11px}" +
+    ".tm-vd-nresult.ok{background:#ecfdf5;color:#047857}" +
+    ".tm-vd-nresult.warn{background:#fffbeb;color:#92400e}" +
     ".tm-vd-pmeta{font-size:11.5px;color:#64748b;margin:8px 0 7px;direction:rtl}" +
     ".tm-vd-chips{display:flex;flex-wrap:wrap;gap:6px}" +
     ".tm-vd-chip{font-size:11px;border-radius:999px;padding:4px 10px;background:#f1f5f9;color:#475569}" +
@@ -19695,7 +19720,6 @@ function Mx({ s: e }) {
           E("b", null, j.name || "بدون اسم"),
           E("span", { className: "tm-vd-psub" }, j.has_profile ? (j.title || "ممرض") + (j.area ? " · " + j.area : "") : "سجل حساب بس مكتبش بيانات الملف"),
         ),
-        j.phone ? E("a", { className: "tm-vd-call", href: "tel:" + j.phone }, "اتصال") : null,
       ),
       E("div", { className: "tm-vd-pmeta" }, "سجل: " + fmtDay(j.registered_at) + (j.phone ? " · " + j.phone : "")),
       E(
@@ -19703,6 +19727,17 @@ function Mx({ s: e }) {
         { className: "tm-vd-chips" },
         (j.missing || []).map((k) => E("span", { className: "tm-vd-chip warn" }, MISSING[k] || k)),
       ),
+      E(
+        "div",
+        { className: "tm-vd-pactions" },
+        j.phone ? E("a", { className: "tm-vd-call", href: "tel:" + j.phone }, "اتصال") : null,
+        E(
+          "button",
+          { type: "button", className: "tm-vd-nudge", disabled: a === j.id, onClick: () => sendNudge(j) },
+          a === j.id ? "بيبعت..." : "ابعتله إشعار",
+        ),
+      ),
+      ndg[j.id] ? E("div", { className: "tm-vd-nresult" + (ndg[j.id].ok ? " ok" : " warn") }, ndg[j.id].text) : null,
     );
   const sectionBody = () => {
     if (sec === "pending")
