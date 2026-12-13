@@ -9263,6 +9263,11 @@ async function S(e, t = {}) {
   }
   const A = await r.json().catch(() => ({}));
   if (!r.ok) {
+    // A dead session (expired, or rotated after a password change) sends the app back to the login screen.
+    if (r.status === 401 && !t.noAuth && typeof A.error === "string" && A.error.indexOf("الجلسة انتهت") === 0) {
+      try { rs(null); } catch {}
+      try { location.reload(); } catch {}
+    }
     if (r.status === 403 && A.suspended)
       try {
         window.dispatchEvent(new CustomEvent("tm-suspended", { detail: A }));
@@ -9550,7 +9555,7 @@ const ap = (e) => S("/api/appeal", { body: { text: e } }),
       body: { days: t },
     }),
   hp = () => S("/api/owner/user-counts"),
-  ot = { nameAr: "١٫٩٫١٣", code: 36 },
+  ot = { nameAr: "١٫٩٫١٤", code: 37 },
   vo = "https://tamreedy.github.io/",
   Gi =
     "آخر تحديث: ٩ ديسمبر ٢٠٢٦. النصوص دي اتكتبت وراجعناها بنفسنا على قانون حماية البيانات الشخصية المصري رقم ١٥١ لسنة ٢٠٢٠ ولائحته التنفيذية، ومتراجعتش من محامي. وبتتراجع بشكل دوري.";
