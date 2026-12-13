@@ -9296,6 +9296,7 @@ const ho = (e, t) =>
   _h = () => S("/api/auth/me"),
   $h = () => S("/api/me", { method: "DELETE" }),
   ef = (e) => S("/api/me/update", { body: e }),
+    Zq9 = (email) => S("/api/me/email-code", { body: { email } }),
   tf = () => (fs.clear(), S("/api/me/photo/delete", { body: {} })),
   nf = (e) => (fs.clear(), S("/api/me/photo", { body: { data: e } })),
   Yu = (e) => S("/api/me/consent", { body: { kind: e } }),
@@ -9555,7 +9556,7 @@ const ap = (e) => S("/api/appeal", { body: { text: e } }),
       body: { days: t },
     }),
   hp = () => S("/api/owner/user-counts"),
-  ot = { nameAr: "١٫٩٫١٤", code: 37 },
+  ot = { nameAr: "١٫٩٫١٥", code: 38 },
   vo = "https://tamreedy.github.io/",
   Gi =
     "آخر تحديث: ٩ ديسمبر ٢٠٢٦. النصوص دي اتكتبت وراجعناها بنفسنا على قانون حماية البيانات الشخصية المصري رقم ١٥١ لسنة ٢٠٢٠ ولائحته التنفيذية، ومتراجعتش من محامي. وبتتراجع بشكل دوري.";
@@ -14138,22 +14139,35 @@ function Xl({ s: e }) {
     [r, A] = m.useState(e.user.name),
     [l, i] = m.useState(e.user.email || ""),
     [a, c] = m.useState(!1),
+    [q1, q1s] = m.useState(""),
+    [q2, q2s] = m.useState(!1),
+    q3 = l.trim() !== "" && l.trim().toLowerCase() !== String(e.user.email || "").trim().toLowerCase(),
     o = async () => {
       c(!0);
       try {
         const h = Zr(r);
         if (!h.ok) {
-          (e.toast(h.error || "اكتب اسمك الكامل"), c(!1));
+          e.toast(h.error || "اكتب اسمك الكامل");
+          c(!1);
           return;
         }
-        const p = await ef({ name: r, email: l });
-        (e.setUser(p.user),
-          p.reverify &&
-            e.toast(
-              "غيّرت اسمك، فحسابك رجع للمراجعة لحد ما نتأكد إن الاسم مطابق للمستندات",
-            ),
-          s(!1),
-          e.toast("اتحفظت بياناتك ✓"));
+        if (q3 && !q2) {
+          await Zq9(l.trim());
+          q2s(!0);
+          e.toast("بعتنالك كود على الإيميل الجديد، اكتبه تحت عشان نأكده");
+          c(!1);
+          return;
+        }
+        const body = { name: r };
+        if (q3) {
+          body.email = l.trim();
+          body.email_code = q1.trim();
+        }
+        const p = await ef(body);
+        e.setUser(p.user);
+        if (p.reverify) e.toast("غيّرت اسمك، فحسابك رجع للمراجعة لحد ما نتأكد إن الاسم مطابق للمستندات");
+        s(!1);
+        e.toast("اتحفظت بياناتك ✓");
       } catch (h) {
         e.toast(h instanceof H ? h.message : "حصلت مشكلة، جرب تاني");
       } finally {
@@ -14173,8 +14187,7 @@ function Xl({ s: e }) {
           }),
           n.jsx("p", {
             className: "tm-name-hint",
-            children:
-              "لازم الاسم الثلاثي زي البطاقة (اسمك واسم أبوك واسم جدك).",
+            children: "لازم الاسم الثلاثي زي البطاقة (اسمك واسم أبوك واسم جدك).",
           }),
           n.jsx("input", {
             className: "tm-input",
@@ -14185,20 +14198,40 @@ function Xl({ s: e }) {
             onChange: (h) => i(h.target.value),
             placeholder: "الإيميل",
           }),
+          q3 &&
+            n.jsx("p", {
+              className: "tm-name-hint",
+              children: "لو غيّرت الإيميل، هنبعت كود على الإيميل الجديد ولازم تكتبه هنا.",
+            }),
+          q2 &&
+            n.jsx("input", {
+              className: "tm-input",
+              inputMode: "numeric",
+              dir: "ltr",
+              style: { textAlign: "center", letterSpacing: 4 },
+              value: q1,
+              onChange: (h) => q1s(h.target.value.replace(/[^0-9]/g, "").slice(0, 6)),
+              placeholder: "الكود",
+            }),
           n.jsxs("div", {
             style: { display: "flex", gap: 8 },
             children: [
               n.jsx("button", {
                 type: "button",
                 className: "tm-mini primary",
-                disabled: a,
+                disabled: a || (q3 && q2 && q1.trim().length !== 6),
                 onClick: o,
-                children: a ? "بيحفظ..." : "حفظ",
+                children: a ? "بيحفظ..." : q3 && !q2 ? "ابعت كود التأكيد" : "حفظ",
               }),
               n.jsx("button", {
                 type: "button",
                 className: "tm-mini",
-                onClick: () => s(!1),
+                onClick: () => {
+                  s(!1);
+                  i(e.user.email || "");
+                  q1s("");
+                  q2s(!1);
+                },
                 children: "إلغاء",
               }),
             ],
@@ -14207,13 +14240,12 @@ function Xl({ s: e }) {
       })
     : n.jsx("button", {
         type: "button",
-        className: "tm-link",
-        onClick: () => {
-          (A(e.user.name), i(e.user.email || ""), s(!0));
-        },
+        className: "tm-mini",
+        onClick: () => s(!0),
         children: "تعديل",
       });
 }
+
 function Ad() {
   return n.jsxs("div", {
     className: "tm-cards",
