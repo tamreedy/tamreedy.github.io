@@ -9294,7 +9294,8 @@ const ho = (e, t) =>
   Jh = (e, t) =>
     S("/api/auth/password/set", { body: { password: e, username: t } }),
   _h = () => S("/api/auth/me"),
-  $h = () => S("/api/me", { method: "DELETE" }),
+  $h = (code) => S("/api/me", { method: "DELETE", body: { code } }),
+    Zq8 = () => S("/api/me/delete-code", { body: {} }),
   ef = (e) => S("/api/me/update", { body: e }),
     Zq9 = (email) => S("/api/me/email-code", { body: { email } }),
   tf = () => (fs.clear(), S("/api/me/photo/delete", { body: {} })),
@@ -9556,7 +9557,7 @@ const ap = (e) => S("/api/appeal", { body: { text: e } }),
       body: { days: t },
     }),
   hp = () => S("/api/owner/user-counts"),
-  ot = { nameAr: "١٫٩٫١٥", code: 38 },
+  ot = { nameAr: "١٫٩٫١٦", code: 39 },
   vo = "https://tamreedy.github.io/",
   Gi =
     "آخر تحديث: ٩ ديسمبر ٢٠٢٦. النصوص دي اتكتبت وراجعناها بنفسنا على قانون حماية البيانات الشخصية المصري رقم ١٥١ لسنة ٢٠٢٠ ولائحته التنفيذية، ومتراجعتش من محامي. وبتتراجع بشكل دوري.";
@@ -14326,12 +14327,24 @@ function ld({ s: e }) {
   const [t, s] = m.useState(!1),
     [r, A] = m.useState(""),
     [l, i] = m.useState(!1),
+    [z1, z1s] = m.useState(""),
+    [z2, z2s] = m.useState(!1),
     a = async () => {
       i(!0);
       try {
-        (await $h(), e.toast("اتحذف حسابك نهائيًا"), e.logout());
+        if (!z2) {
+          await Zq8();
+          z2s(!0);
+          e.toast("بعتنالك كود على إيميل حسابك، اكتبه تحت عشان نأكد الحذف");
+          i(!1);
+          return;
+        }
+        await $h(z1.trim());
+        e.toast("اتحذف حسابك نهائيًا");
+        e.logout();
       } catch (c) {
-        (e.toast(c instanceof H ? c.message : "حصلت مشكلة، جرب تاني"), i(!1));
+        e.toast(c instanceof H ? c.message : "حصلت مشكلة، جرب تاني");
+        i(!1);
       }
     };
   return t
@@ -14342,8 +14355,7 @@ function ld({ s: e }) {
           n.jsx("strong", { children: "متأكد إنك عايز تحذف حسابك؟" }),
           n.jsx("p", {
             className: "tm-card-sub",
-            children:
-              "الحذف نهائي ومش بيرجع: هيتمسح اسمك وصورتك وبياناتك ومستنداتك من على السيرفر، وأي حجوزات لسه شغالة هتلغى. لو رجعت للتطبيق تاني هتحتاج تعمل حساب جديد من الأول.",
+            children: "الحذف نهائي ومش بيرجع: هيتمسح اسمك وصورتك وبياناتك ومستنداتك وحجوزاتك وتقييماتك ورسايل الدعم، وأي حجوزات لسه شغالة هتلغى. لو رجعت للتطبيق تاني هتحتاج تعمل حساب جديد من الأول.",
           }),
           n.jsx("p", {
             className: "tm-card-sub",
@@ -14355,21 +14367,34 @@ function ld({ s: e }) {
             onChange: (c) => A(c.target.value),
             placeholder: "حذف",
           }),
+          z2 &&
+            n.jsx("input", {
+              className: "tm-input",
+              inputMode: "numeric",
+              dir: "ltr",
+              style: { textAlign: "center", letterSpacing: 4 },
+              value: z1,
+              onChange: (c) => z1s(c.target.value.replace(/[^0-9]/g, "").slice(0, 6)),
+              placeholder: "الكود",
+            }),
           n.jsxs("div", {
             style: { display: "flex", gap: 8 },
             children: [
               n.jsx("button", {
                 type: "button",
                 className: "tm-mini danger",
-                disabled: l || r.trim() !== "حذف",
+                disabled: l || r.trim() !== "حذف" || (z2 && z1.trim().length !== 6),
                 onClick: a,
-                children: l ? "بيحذف..." : "تأكيد الحذف النهائي",
+                children: l ? "بيحذف..." : z2 ? "تأكيد الحذف النهائي" : "ابعت كود التأكيد",
               }),
               n.jsx("button", {
                 type: "button",
                 className: "tm-mini",
                 onClick: () => {
-                  (s(!1), A(""));
+                  s(!1);
+                  A("");
+                  z1s("");
+                  z2s(!1);
                 },
                 children: "إلغاء",
               }),
@@ -14384,25 +14409,7 @@ function ld({ s: e }) {
         children: "حذف حسابي نهائيًا",
       });
 }
-const Yl = {
-    account: "مشكلة في الحساب",
-    booking: "مشكلة في حجز",
-    payment: "سؤال عن الدفع",
-    complaint: "شكوى أو بلاغ",
-    technical: "مشكلة في التطبيق",
-    other: "حاجة تانية",
-  },
-  nx = { open: "مستني الرد", answered: "اتردّ عليه", closed: "مقفولة" },
-  Wi = (e) => {
-    try {
-      return new Date(e).toLocaleString("ar-EG", {
-        dateStyle: "short",
-        timeStyle: "short",
-      });
-    } catch {
-      return "";
-    }
-  };
+
 function sx({ id: e }) {
   const [t, s] = m.useState("");
   return (
