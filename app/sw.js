@@ -2,7 +2,7 @@
 // Caches the app shell so the app opens fast and works with a weak connection.
 // API calls (tamreedy-server.onrender.com) are NEVER cached: they always go to
 // the network so data is always live.
-const CACHE = 'tamreedy-shell-v10';
+const CACHE = 'tamreedy-shell-v11';
 const BINDING_CACHE = 'tamreedy-push-binding-v1';
 const BINDING_PATH = './.tm-push-binding';
 self.addEventListener('message', (e) => {

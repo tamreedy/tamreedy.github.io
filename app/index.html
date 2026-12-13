@@ -9206,16 +9206,9 @@ function Vh() {
 }
 const mo = "https://tamreedy-server.onrender.com";
 try {
-  const e = new URLSearchParams(window.location.search).get("server");
-  e && localStorage.setItem("tm_server", e);
+  localStorage.removeItem("tm_server");
 } catch {}
-const Fn = (() => {
-  try {
-    return localStorage.getItem("tm_server") || mo;
-  } catch {
-    return mo;
-  }
-})();
+const Fn = mo;
 let Yr = !0;
 function Zh(e) {
   Yr = e;
@@ -9557,7 +9550,7 @@ const ap = (e) => S("/api/appeal", { body: { text: e } }),
       body: { days: t },
     }),
   hp = () => S("/api/owner/user-counts"),
-  ot = { nameAr: "١٫٩٫٨", code: 31 },
+  ot = { nameAr: "١٫٩٫١٣", code: 36 },
   vo = "https://tamreedy.github.io/",
   Gi =
     "آخر تحديث: ٩ ديسمبر ٢٠٢٦. النصوص دي اتكتبت وراجعناها بنفسنا على قانون حماية البيانات الشخصية المصري رقم ١٥١ لسنة ٢٠٢٠ ولائحته التنفيذية، ومتراجعتش من محامي. وبتتراجع بشكل دوري.";
@@ -15021,7 +15014,7 @@ function ox({ onDone: e }) {
     [v, P] = m.useState(""),
     [T, L] = m.useState(""),
     [K, M] = m.useState(""),
-    [Y, me] = m.useState(!0),
+    [Y, me] = m.useState(!1),
     [w, O] = m.useState(""),
     [V, B] = m.useState(""),
     [N, I] = m.useState(null),
@@ -15079,7 +15072,8 @@ function ox({ onDone: e }) {
     : t === "setpw" && N
       ? n.jsx(cx, {
           onSubmit: async (U, ie) => {
-            (await Jh(U, ie), e(N));
+            const r = await Jh(U, ie);
+            e(r && r.token ? { ...N, token: r.token } : N);
           },
         })
       : t === "newpassword"
@@ -21422,7 +21416,7 @@ Xu(document.getElementById("root")).render(
 (function () {
   'use strict';
   const DEF = 'https://tamreedy-server.onrender.com';
-  function api() { try { return localStorage.getItem('tm_server') || DEF; } catch (e) { return DEF; } }
+  function api() { return DEF; }
   function sessionToken() {
     try {
       const raw = localStorage.getItem('tm_session') || sessionStorage.getItem('tm_session');
